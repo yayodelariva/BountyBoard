@@ -1,0 +1,127 @@
+@import "tailwindcss/index.css";
+
+/* ─── Tell Tailwind v4 where to scan for class names ── */
+@source "./app/**/*.{ts,tsx}";
+@source "./components/**/*.{ts,tsx}";
+
+/* ─── Tailwind v4 theme ─────────────────────────────── */
+@theme {
+  --color-bg: #0a0a0f;
+  --color-surface: #12121a;
+  --color-surface-2: #1a1a26;
+  --color-border: #2a2a40;
+  --color-accent: #f5c518;
+  --color-accent-dim: #c49d10;
+  --color-danger: #e8365d;
+  --color-success: #39e87a;
+  --color-ink: #e8e8f0;
+  --color-muted: #6b6b8a;
+
+  --font-display: var(--font-bebas), "Bebas Neue", Impact, sans-serif;
+  --font-body: var(--font-mono), "Share Tech Mono", "Courier New", monospace;
+
+  --text-2xs: 0.65rem;
+}
+
+/* ─── Runtime aliases ───────────────────────────────── */
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface-2: #1a1a26;
+  --border: #2a2a40;
+  --accent: #f5c518;
+  --accent-dim: #c49d10;
+  --red: #e8365d;
+  --green: #39e87a;
+  --text: #e8e8f0;
+  --muted: #6b6b8a;
+}
+
+/* ─── Base ──────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: #0a0a0f;
+  color: #e8e8f0;
+  font-family: var(--font-mono), "Share Tech Mono", "Courier New", monospace;
+  min-height: 100vh;
+}
+
+a {
+  text-decoration: none;
+}
+
+/* ─── CRT scanline overlay ──────────────────────────── */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ─── Focus glow ────────────────────────────────────── */
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: #f5c518 !important;
+  box-shadow:
+    0 0 0 1px #f5c518,
+    0 0 12px rgba(245, 197, 24, 0.2);
+}
+
+/* ─── Scrollbar ─────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #12121a;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a40;
+  border-radius: 3px;
+}
+
+/* ─── Animations ────────────────────────────────────── */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.85;
+  }
+  94% {
+    opacity: 1;
+  }
+}
+
+.slide-up {
+  animation: slideUp 0.4s ease both;
+}
+.flicker {
+  animation: flicker 8s infinite;
+}
