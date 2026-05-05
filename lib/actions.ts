@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { BountyFormData } from '@/lib/types'
+import { BountyFormData, VoteType } from '@/lib/types'
 import { validateReward, validateContribution, validateUsername, resolveDisplayName } from '@/lib/validation'
 
 // ─── Shared auth helpers ──────────────────────────────────────────────────────
@@ -135,4 +135,22 @@ export async function signOut() {
   await supabase.auth.signOut()
   revalidatePath('/')
   redirect('/')
+}
+
+// ─── Vote actions ─────────────────────────────────────────────────────────────
+
+export async function voteBounty(bountyId: string, vote: VoteType) {
+  const { supabase, user } = await requireAuth()
+
+  // Upsert — if user already voted on this bounty, replace it
+  const { error } = await supabase
+    .from('bounty_votes')
+    .upsert(
+      { bounty_id: bountyId, user_id: user.id, vote },
+      { onConflict: 'bounty_id,user_id' }
+    )
+
+  if (error) throw new Error('Failed to vote: ' + error.message)
+
+  revalidatePath('/')
 }

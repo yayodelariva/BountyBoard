@@ -1,20 +1,13 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { Bounty, Contribution } from '@/lib/types'
+import { Bounty, Contribution, VoteCounts } from '@/lib/types'
 import { completeBounty, deleteBounty } from '@/lib/actions'
 import JoinBountyForm from '@/components/JoinBountyForm'
+import VoteBar from '@/components/VoteBar'
+import ExpandableText from '@/components/ExpandableText'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function timeAgo(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime()
-  const mins = Math.floor(diff / 60000)
-  if (mins < 60) return `${mins}m ago`
-  const hrs = Math.floor(mins / 60)
-  if (hrs < 24) return `${hrs}h ago`
-  return `${Math.floor(hrs / 24)}d ago`
-}
 
 function totalPool(base: number, contributions: Contribution[]): number {
   return base + contributions.reduce((sum, c) => sum + c.amount, 0)
@@ -42,19 +35,20 @@ function ContributorsList({
   const displayName = bounty.show_username ? bounty.submitter_username : 'ANONYMOUS'
   return (
     <div className="flex flex-col gap-1 mb-4">
+      <p className="text-2xs text-muted tracking-widest font-display mb-1">CONTRIBUTORS</p>
       <div className="flex justify-between items-center text-xs text-muted">
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-1.5 min-w-0 mr-2">
           <ProviderBadge provider={bounty.provider} />
-          {displayName}
+          <span className="truncate">{displayName}</span>
         </span>
-        <span className="font-display text-sm text-accent">
+        <span className="font-display text-sm text-accent shrink-0">
           ${bounty.reward_usd.toLocaleString()}
         </span>
       </div>
       {contributions.map(c => (
         <div key={c.id} className="flex justify-between items-center text-xs text-muted">
-          <span>↳ {c.display_username}</span>
-          <span className="font-display text-sm text-accent">+${c.amount.toLocaleString()}</span>
+          <span className="truncate min-w-0 mr-2">↳ {c.display_username}</span>
+          <span className="font-display text-sm text-accent shrink-0">+${c.amount.toLocaleString()}</span>
         </div>
       ))}
     </div>
@@ -104,12 +98,14 @@ function AdminActions({
 
 export default function BountyCard({
   bounty,
+  voteCounts,
   contributions: initialContributions,
   index,
   isAdmin,
   isLoggedIn,
 }: {
   bounty: Bounty
+  voteCounts: VoteCounts
   contributions: Contribution[]
   index: number
   isAdmin: boolean
@@ -184,26 +180,26 @@ export default function BountyCard({
         {bounty.game_name}
       </h2>
 
-      <p className="text-muted text-xs leading-relaxed mb-4 line-clamp-3">
-        {bounty.description}
-      </p>
-
       {hasContributions && (
         <ContributorsList bounty={bounty} contributions={contributions} />
       )}
 
-      {/* Footer */}
-      <div className="flex items-center justify-between border-t border-border pt-3 text-xs text-muted">
-        {!hasContributions ? (
+      <div className="mb-4">
+        <ExpandableText text={bounty.description} />
+      </div>
+
+      {/* Provider badge — only when no contributors list */}
+      {!hasContributions && (
+        <div className="flex items-center border-t border-border pt-3 mb-1 text-xs text-muted">
           <span className="flex items-center gap-2">
             <ProviderBadge provider={bounty.provider} />
             {bounty.show_username ? bounty.submitter_username : 'ANONYMOUS'}
           </span>
-        ) : <span />}
-        <span>{timeAgo(bounty.created_at)}</span>
-      </div>
+        </div>
+      )}
 
-      {/* Join button */}
+      <VoteBar bountyId={bounty.id} initial={voteCounts} isLoggedIn={isLoggedIn} />
+
       {isLoggedIn && !done && (
         <button
           onClick={() => setShowJoinForm(v => !v)}
@@ -215,7 +211,6 @@ export default function BountyCard({
         </button>
       )}
 
-      {/* Sign-in nudge */}
       {!isLoggedIn && !done && (
         <a
           href="/login"

@@ -28,3 +28,19 @@ export interface Contribution {
   show_username: boolean
   user_id: string
 }
+
+export type VoteType = 'like' | 'dislike'
+
+export interface Vote {
+  id: string
+  created_at: string
+  bounty_id: string
+  user_id: string
+  vote: VoteType
+}
+
+export interface VoteCounts {
+  likes: number
+  dislikes: number
+  userVote: VoteType | null
+}
