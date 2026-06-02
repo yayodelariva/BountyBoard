@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { BountyFormData, VoteType } from '@/lib/types'
-import { validateReward, validateContribution, validateUsername, resolveDisplayName } from '@/lib/validation'
+import { validateReward, validateContribution, validateUsername, validateEligibility, resolveDisplayName } from '@/lib/validation'
 
 // ─── Shared auth helpers ──────────────────────────────────────────────────────
 
@@ -35,12 +35,21 @@ export async function submitBounty(formData: BountyFormData) {
 
   const provider = (user.identities?.[0]?.provider ?? 'unknown') as 'twitch' | 'google'
 
+  const eligible_usernames = formData.eligibility === 'specific'
+    ? formData.eligible_usernames.map(u => u.trim()).filter(Boolean)
+    : []
+
+  const eligibilityError = validateEligibility(formData.eligibility, eligible_usernames)
+  if (eligibilityError) throw new Error(eligibilityError)
+
   const { error } = await supabase.from('bounties').insert({
     game_name:          formData.game_name.trim(),
     description:        formData.description.trim(),
     reward_usd:         formData.reward_usd,
     show_username:      formData.show_username,
     submitter_username: formData.display_username.trim(),
+    eligibility:        formData.eligibility,
+    eligible_usernames: eligible_usernames,
     user_id:            user.id,
     provider,
     completed:          false,

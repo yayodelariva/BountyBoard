@@ -18,3 +18,13 @@ export function validateUsername(username: string, showUsername: boolean): strin
 export function resolveDisplayName(showUsername: boolean, username: string): string {
   return showUsername ? username.trim() : 'ANONYMOUS'
 }
+
+export function validateEligibility(
+  eligibility: 'yayo' | 'subs' | 'specific',
+  usernames: string[],
+): string | null {
+  if (eligibility === 'specific' && usernames.length === 0) {
+    return 'Add at least one username, or pick a different eligibility option.'
+  }
+  return null
+}

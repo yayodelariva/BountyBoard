@@ -55,6 +55,35 @@ function ContributorsList({
   )
 }
 
+function EligibilityChip({ label }: { label: string }) {
+  return (
+    <span className="bg-surface-2 border border-border text-ink text-2xs font-body px-2 py-0.5 truncate max-w-full">
+      {label}
+    </span>
+  )
+}
+
+function EligibilityInfo({ bounty }: { bounty: Bounty }) {
+  const { eligibility, eligible_usernames } = bounty
+
+  const labels =
+    eligibility === 'yayo' ? ['Yayo']
+    : eligibility === 'subs' ? ['Subscribers only']
+    : eligible_usernames.length > 0 ? eligible_usernames
+    : ['Specific people']
+
+  return (
+    <div className="flex flex-col gap-1 mb-4">
+      <p className="text-2xs text-muted tracking-widest font-display mb-1">ELIGIBLE</p>
+      <div className="flex flex-wrap gap-1.5">
+        {labels.map(label => (
+          <EligibilityChip key={label} label={label} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function AdminActions({
   done,
   isPending,
@@ -187,6 +216,8 @@ export default function BountyCard({
       <div className="mb-4">
         <ExpandableText text={bounty.description} />
       </div>
+
+      <EligibilityInfo bounty={bounty} />
 
       {/* Provider badge — only when no contributors list */}
       {!hasContributions && (
