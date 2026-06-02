@@ -146,7 +146,7 @@ export default function BountyCard({
   const [showJoinForm, setShowJoinForm] = useState(false)
   const [contributions, setContributions] = useState<Contribution[]>(initialContributions)
 
-  const hasContributions = contributions.length > 0
+  const contributorCount = contributions.length + 1 // poster + contributors
   const pool = totalPool(bounty.reward_usd, contributions)
 
   function handleComplete() {
@@ -200,34 +200,22 @@ export default function BountyCard({
           ${done ? 'bg-border text-muted' : 'bg-accent text-black'}`}>
           ${pool.toLocaleString()}
         </div>
-        {hasContributions && (
-          <p className="text-2xs text-muted mt-1">{contributions.length + 1} contributors</p>
-        )}
+        <p className="text-2xs text-muted mt-1">
+          {contributorCount} {contributorCount === 1 ? 'contributor' : 'contributors'}
+        </p>
       </div>
 
       <h2 className="font-display text-2xl tracking-wide leading-tight pr-20 mb-2">
         {bounty.game_name}
       </h2>
 
-      {hasContributions && (
-        <ContributorsList bounty={bounty} contributions={contributions} />
-      )}
+      <ContributorsList bounty={bounty} contributions={contributions} />
 
       <div className="mb-4">
         <ExpandableText text={bounty.description} />
       </div>
 
       <EligibilityInfo bounty={bounty} />
-
-      {/* Provider badge — only when no contributors list */}
-      {!hasContributions && (
-        <div className="flex items-center border-t border-border pt-3 mb-1 text-xs text-muted">
-          <span className="flex items-center gap-2">
-            <ProviderBadge provider={bounty.provider} />
-            {bounty.show_username ? bounty.submitter_username : 'ANONYMOUS'}
-          </span>
-        </div>
-      )}
 
       <VoteBar bountyId={bounty.id} initial={voteCounts} isLoggedIn={isLoggedIn} />
 
